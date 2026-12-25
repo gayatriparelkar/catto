@@ -146,7 +146,7 @@ footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
 </section>
 
 <footer>
-  <div class="wrap"><span>Catmas, made for a cat lover</span><span>25 December 2026</span></div>
+  <div class="wrap"><span>Catmas, made for a cat lover</span><span>Real meows: public domain and CC0 recordings from <a href="https://commons.wikimedia.org/wiki/Category:Audio_files_of_cats_meowing">Wikimedia Commons</a></span><span>25 December 2026</span></div>
 </footer>
 
 <script>
@@ -250,17 +250,60 @@ $('noteCat').innerHTML = cat({...cats[2], acc: ['santa', 'scarf']});
 
 if (reduce) document.querySelectorAll('animateTransform').forEach(a => a.remove());
 
-/* sound */
+/* sound: real recorded meows (public domain / CC0, Wikimedia Commons) */
+const f0s = {1: 632, 2: 919, 3: 1423, 4: 596, 5: 649, 6: 621, 7: 573, 8: 630, 9: 668, 10: 580, 11: 630, 12: 612};
+const voices = [[7, 10, 12], [4, 11, 6], [1, 5, 8], [9, 5, 1], [2, 3]];
+const tone = [.9, .97, 1.03, 1.08, 1.1];
+const bufs = {};
+let raw = null, decoding = null;
+try {
+  raw = Promise.all(Object.keys(f0s).map(n =>
+    fetch(`sounds/meow${String(n).padStart(2, '0')}.mp3`)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => [n, b])
+      .catch(() => [n, null])));
+} catch (e) { raw = null; }
+function decodeAll(a) {
+  if (decoding || !raw) return;
+  decoding = raw.then(list => Promise.all(list.map(([n, b]) => b &&
+    new Promise(ok => a.decodeAudioData(b, d => { bufs[n] = d; ok(); }, () => ok())).catch(() => {})
+  ))).catch(() => {});
+}
+try {
+  const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (Off) decodeAll(new Off(1, 1, 44100));
+} catch (e) {}
 let ac = null, master = null, sound = null;
 function audio() {
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
-      master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = .75; master.connect(ac.destination);
+      decodeAll(ac);
     }
     if (ac.state === 'suspended') ac.resume().catch(() => {});
     return ac;
   } catch (e) { return null; }
+}
+// plays one of cat i's real meows; returns how long it lasts
+function play(i, note, cut) {
+  const a = audio(); if (!a) return .6;
+  const v = voices[i], n = note ? v[0] : pick(v), b = bufs[n];
+  if (!b) { const d = cut || .55; meowSound(note || cats[i].f * (.85 + Math.random() * .3), d); return d; }
+  const s = a.createBufferSource(), g = a.createGain(), t = a.currentTime + .005;
+  const rate = note ? Math.min(1.6, Math.max(.6, note / f0s[n])) : tone[i] * (.94 + Math.random() * .12);
+  s.buffer = b; s.playbackRate.value = rate;
+  s.connect(g); g.connect(master);
+  const len = b.duration / rate;
+  g.gain.setValueAtTime(1, t);
+  s.start(t);
+  if (cut && cut < len) {
+    g.gain.setValueAtTime(1, t + cut - .06);
+    g.gain.linearRampToValueAtTime(.0001, t + cut);
+    s.stop(t + cut + .02);
+    return cut;
+  }
+  return len;
 }
 function meowSound(f, d) {
   const a = audio(); if (!a) return;
@@ -307,8 +350,8 @@ nEl.textContent = count.toLocaleString();
 /* meow */
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function meow(i, o = {}) {
-  const c = cats[i], d = o.d || (.45 + Math.random() * .3), word = o.say || pick(phrases);
-  if (sound) meowSound(o.f || c.f * (.85 + Math.random() * .3), d);
+  const word = o.say || pick(phrases);
+  const d = sound ? Math.min(1.2, play(i, o.note, o.cut)) : (o.cut || .6);
   document.querySelectorAll(`[data-i="${i}"]`).forEach(el => {
     el.classList.remove('talk'); void el.getBoundingClientRect(); el.classList.add('talk');
     const s = el.querySelector('.say'); if (s) s.textContent = word;
@@ -348,7 +391,7 @@ function jingle() {
   const beat = .3; let t = 0;
   for (const tok of song.split(' ')) {
     const i = 'CDEFG'.indexOf(tok[0]), len = parseFloat(tok.slice(1));
-    setTimeout(() => meow(i, {f: cats[i].f, d: Math.min(.55, Math.max(.22, len * beat * .85)), say: tok[0] === 'G' ? 'Hey!' : 'Jingle!'}), t * 1000);
+    setTimeout(() => meow(i, {note: cats[i].f, cut: Math.max(.26, len * beat * .95 + .05), say: tok[0] === 'G' ? 'Hey!' : 'Jingle!'}), t * 1000);
     t += len * beat;
   }
   setTimeout(() => { playing = false; $('jingle').disabled = false; }, t * 1000 + 400);
