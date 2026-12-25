@@ -92,7 +92,9 @@ kbd{font:600 14px Fredoka,sans-serif;background:#fff;border-radius:6px;padding:1
 .note svg{width:100%;max-width:340px;height:auto;display:block}
 @media(max-width:700px){.note .wrap{grid-template-columns:minmax(0,1fr)}.note svg{max-width:220px}.count{text-align:left}}
 footer{background:var(--pine);color:#cfe1d9;font-size:15px}
-footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer .wrap{padding-block:26px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.credits{display:block!important;padding-block:0 26px!important;font-size:13px;opacity:.85;max-width:1240px}
+.credits a{color:#fdf7ec}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -146,7 +148,14 @@ footer .wrap{padding-block:26px;display:flex;flex-wrap:wrap;gap:8px 24px;justify
 </section>
 
 <footer>
-  <div class="wrap"><span>Catmas, made for a cat lover</span><span>Real meows: public domain and CC0 recordings from <a href="https://commons.wikimedia.org/wiki/Category:Audio_files_of_cats_meowing">Wikimedia Commons</a></span><span>25 December 2026</span></div>
+  <div class="wrap"><span>Catmas, made for a cat lover</span><span>25 December 2026</span></div>
+  <div class="wrap credits">Real meows from Wikimedia Commons, trimmed and levelled:
+    <a href="https://commons.wikimedia.org/wiki/File:Weibliche_Britisch_Kurzhaar_will_Futter_C1277_MIAUEN.wav">British Shorthair</a> by PantheraLeo1359531 (CC BY 4.0),
+    <a href="https://commons.wikimedia.org/wiki/File:Siamese_Cat_01.flac">Siamese cat</a> by Svobodat (CC BY-SA 4.0),
+    <a href="https://commons.wikimedia.org/wiki/File:Felis_silvestris_catus_meows.ogg">cat meows</a> by Tobias Puderer (CC BY-SA 3.0),
+    <a href="https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav">Siamese meow</a> by freemaster2 (CC0) and
+    <a href="https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg">young cat</a> by George Miquilena (CC0).
+    The trimmed clips are shared under the same licences.</div>
 </footer>
 
 <script>
@@ -155,11 +164,11 @@ const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const cats = [
-  {n:'Licorice', f:523.25, note:'C', fur:'#2b2a2e', dark:'#18171a', belly:'#45434b', wh:'#d9d9d9', pat:'', acc:['bell','santa'], wish:'Wishes for a whole roast turkey, unsupervised.', tint:'#e4e9ee'},
-  {n:'Pudding', f:587.33, note:'D', fur:'#9aa3ad', dark:'#6c757f', belly:'#e9edf0', wh:'#4f575f', pat:'tabby', acc:['antlers'], wish:'Wishes to finally catch the red dot.', tint:'#e2edf7'},
-  {n:'Mochi', f:659.25, note:'E', fur:'#f0a04b', dark:'#c96f22', belly:'#fde6c8', wh:'#7a4a22', pat:'tabby', acc:['santa'], wish:'Wishes for every box under the tree.', tint:'#fdecd9'},
-  {n:'Biscuit', f:698.46, note:'F', fur:'#f7ead7', dark:'#3a2f2a', belly:'#fffaf2', wh:'#8a7a6a', pat:'calico', acc:['scarf'], wish:'Wishes for a heated windowsill.', tint:'#f6e9df'},
-  {n:'Snowball', f:783.99, note:'G', fur:'#ffffff', dark:'#e3e6ea', belly:'#f3f4f6', wh:'#9aa0a6', pat:'', line:'#cfd8dd', acc:['muffs'], wish:'Wishes for snow, but warm.', tint:'#fde6ee'}
+  {n:'Licorice', f:392, note:'G', fur:'#2b2a2e', dark:'#18171a', belly:'#45434b', wh:'#d9d9d9', pat:'', acc:['bell','santa'], wish:'Wishes for a whole roast turkey, unsupervised.', tint:'#e4e9ee'},
+  {n:'Pudding', f:440, note:'A', fur:'#9aa3ad', dark:'#6c757f', belly:'#e9edf0', wh:'#4f575f', pat:'tabby', acc:['antlers'], wish:'Wishes to finally catch the red dot.', tint:'#e2edf7'},
+  {n:'Mochi', f:493.88, note:'B', fur:'#f0a04b', dark:'#c96f22', belly:'#fde6c8', wh:'#7a4a22', pat:'tabby', acc:['santa'], wish:'Wishes for every box under the tree.', tint:'#fdecd9'},
+  {n:'Biscuit', f:523.25, note:'C', fur:'#f7ead7', dark:'#3a2f2a', belly:'#fffaf2', wh:'#8a7a6a', pat:'calico', acc:['scarf'], wish:'Wishes for a heated windowsill.', tint:'#f6e9df'},
+  {n:'Snowball', f:587.33, note:'D', fur:'#ffffff', dark:'#e3e6ea', belly:'#f3f4f6', wh:'#9aa0a6', pat:'', line:'#cfd8dd', acc:['muffs'], wish:'Wishes for snow, but warm.', tint:'#fde6ee'}
 ];
 const phrases = ['Meow!','Mew!','Mrrp?','Meowy Christmas!','Purrr','Mrow!','Meeeow!','Is that ham?','Jingle meows!','Mew mew!','Feed me','Mrrrow?'];
 
@@ -251,14 +260,21 @@ $('noteCat').innerHTML = cat({...cats[2], acc: ['santa', 'scarf']});
 if (reduce) document.querySelectorAll('animateTransform').forEach(a => a.remove());
 
 /* sound: real recorded meows (public domain / CC0, Wikimedia Commons) */
-const f0s = {1: 632, 2: 919, 3: 1423, 4: 596, 5: 649, 6: 621, 7: 573, 8: 630, 9: 668, 10: 580, 11: 630, 12: 612};
-const voices = [[7, 10, 12], [4, 11, 6], [1, 5, 8], [9, 5, 1], [2, 3]];
-const tone = [.9, .97, 1.03, 1.08, 1.1];
+// first clip of each cat is the one tuned for Jingle Meows; f0s are its measured pitch
+const f0s = {licorice2: 333, pudding2: 445, mochi1: 496, biscuit1: 519, snowball1: 507};
+const voices = [
+  ['licorice2', 'licorice1', 'licorice3'],
+  ['pudding2', 'pudding1', 'pudding3'],
+  ['mochi1', 'mochi2', 'mochi3'],
+  ['biscuit1', 'biscuit2', 'biscuit3'],
+  ['snowball1', 'snowball2', 'snowball3', 'snowball4']
+];
+const tone = [.97, .95, 1, 1.05, 1.12];
 const bufs = {};
 let raw = null, decoding = null;
 try {
-  raw = Promise.all(Object.keys(f0s).map(n =>
-    fetch(`sounds/meow${String(n).padStart(2, '0')}.mp3`)
+  raw = Promise.all(voices.flat().map(n =>
+    fetch(`sounds/${n}.mp3`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(b => [n, b])
       .catch(() => [n, null])));
